@@ -87,12 +87,16 @@ ${newDates
 ]`;
 
 const response = await anthropic.messages.create({
-  model: "claude-sonnet-4-5-20250929",
-  max_tokens: 2048,
+  model: "claude-sonnet-5-5",
+  // Thinking counts toward max_tokens: 2048 for the reply + 2048 headroom.
+  max_tokens: 2048 + 2048,
+  output_config: { effort: "low" },
   messages: [{ role: "user", content: prompt }],
 });
 
-const text = response.content[0].type === "text" ? response.content[0].text : "";
+// A response can begin with a thinking block, so find the text block by type.
+const textBlock = response.content.find((b) => b.type === "text");
+const text = textBlock?.type === "text" ? textBlock.text : "";
 
 // JSONを抽出
 const jsonMatch = text.match(/\[[\s\S]*\]/);

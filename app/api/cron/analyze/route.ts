@@ -154,13 +154,16 @@ A: [簡潔で正確な回答（2〜3文）]
 
     // 7. Call Claude API for analysis
     const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-5-20250929",
-      max_tokens: 4096,
+      model: "claude-sonnet-5-5",
+      // Thinking counts toward max_tokens: 4096 for the reply + 2048 headroom.
+      max_tokens: 4096 + 2048,
+      output_config: { effort: "low" },
       messages: [{ role: "user", content: analysisPrompt }],
     });
 
-    const analysisText =
-      response.content[0].type === "text" ? response.content[0].text : "";
+    // A response can begin with a thinking block, so find the text block by type.
+    const textBlock = response.content.find((b) => b.type === "text");
+    const analysisText = textBlock?.type === "text" ? textBlock.text : "";
 
     // 8. Parse sections from analysis (## or ### heading levels)
     const faqMatch = analysisText.match(

@@ -71,9 +71,10 @@ export async function POST(request: NextRequest) {
 
     let fullResponse = "";
     const stream = anthropic.messages.stream({
-      model: "claude-sonnet-4-5-20250929",
-      max_tokens: 8192,
-      temperature: 0.3,
+      model: "claude-sonnet-5-5",
+      // Thinking counts toward max_tokens: 8192 for the reply + 2048 headroom.
+      max_tokens: 8192 + 2048,
+      output_config: { effort: "low" },
       system: [
         {
           type: "text",
